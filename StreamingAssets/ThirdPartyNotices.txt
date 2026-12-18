@@ -1,0 +1,86 @@
+风蚀河谷地图素材署名 / Wind-Eroded Valley art credits
+
+Desert Ground Textures — hansolo
+Source: https://opengameart.org/content/desert-ground-textures
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes: selected ground tiles, blended repeat edges and erosion variations,
+adjusted color and contrast, and reused the sand texture along ruin bases.
+
+Ruined Modern City Tileset — Viktor Hahn (Unnamed)
+Source: https://opengameart.org/content/ruined-modern-city-tileset
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: adjusted colors on the original 32 × 32 pixel grid for the obstacle
+palette. Legacy sprites also use recombined artwork, sand and contact shadows.
+
+Mythical Ruins Tileset — voec
+Source: https://opengameart.org/content/mythical-ruins-tileset
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Changes: registered the original tiles on a 32 × 32 pixel grid.
+
+Ruined Wall House — EmGiDev
+Source: https://opengameart.org/content/ruined-wall-house
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Changes: removed transparent margins, resized the wall and split it into a 32 × 32 grid.
+
+Buildings / Bunkers / Weapon Platforms — chabull
+Source: https://opengameart.org/content/buildings-bunkers-weapon-platforms
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes: selected static sprites, combined bunker bases and roofs, trimmed
+transparent margins, and repacked them on a 32 × 32 pixel grid.
+
+Cannon and Barbed Wire — Spring Spring (credit name: Spring)
+Source: https://opengameart.org/content/cannon-and-barbed-wire
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Changes: separated and centered the cannon and wire pieces on a 32 × 32 pixel grid.
+
+Terrain Tileset — Viktor Hahn (Unnamed)
+Source: https://opengameart.org/content/terrain-tileset
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: registered the original image on the 32 × 32 ground palette.
+
+Top Down City Pack — hooded crow
+Source: https://opengameart.org/content/top-down-city-pack
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes: registered the three original PNG sheets on 32 × 32 ground and
+obstacle palettes, with multi-cell presets for roads and buildings.
+
+赤壳主炮特效素材署名 / Cannon effect art credits
+
+Pixel Explosion (12 Frames) — JROB774
+Source: https://opengameart.org/content/pixel-explosion-12-frames
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes: frames individually upscaled and softened, then played at the cannon impact point.
+
+Muzzle Flash particle sheet — leftshoe18
+Source: https://opengameart.org/content/muzzle-flash-particle-sheet
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Changes: cropped the right-pointing flash and converted its brightness to transparency.
+
+Combat sound effects — edited and layered from the following libraries
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Kenney — https://kenney.nl/assets/impact-sounds
+Brandon75689 — https://opengameart.org/content/point-bell
+Thimras — https://opengameart.org/content/cannon-fire
+Nocturnal_Vanguard / AuraVoice — https://opengameart.org/content/evil-screech-1
+Vinrax — https://opengameart.org/content/coin-drop
+Thimras — https://opengameart.org/content/cannon-hit
+qubodup — https://opengameart.org/content/punch
+Bobjt — https://opengameart.org/content/gem-collect-sfx
+qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling
+Aeva — https://opengameart.org/content/gold-coin-6
+Thimras — https://opengameart.org/content/cannon-hit-cannon
+kurt — https://opengameart.org/content/gunshots
+Kenney — https://kenney.nl/assets/digital-audio
+trazzz123 — https://opengameart.org/content/cc0-deep-monster-roar
+Ogrebane — https://opengameart.org/content/monster-sound-effects-pack
