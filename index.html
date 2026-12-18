@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#101010">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="灰烬幸存者重制版 · 帝国堡垒。横屏拖动角色，迎战黑新娘。">
-  <meta property="og:title" content="灰烬幸存者重制版">
+  <meta name="description" content="灰烬幸存者 · 帝国堡垒。横屏拖动角色，迎战黑新娘。">
+  <meta property="og:title" content="灰烬幸存者">
   <meta property="og:description" content="帝国堡垒 · 手机横屏，拖动走位，武器自动攻击。">
-  <title>灰烬幸存者重制版 · 帝国堡垒</title>
+  <title>灰烬幸存者</title>
   <link rel="icon" href="hero.png">
   <link rel="apple-touch-icon" href="hero.png">
   <style>
@@ -27,7 +27,7 @@
   .crest{display:flex;align-items:center;gap:1em;color:var(--gold);font-size:clamp(11px,2.6vh,15px);letter-spacing:.35em;padding-left:.35em}
   .crest::before,.crest::after{content:"";height:1px;width:clamp(44px,12vw,130px);background:linear-gradient(90deg,transparent,#c4a16a)}
   .crest::after{transform:rotate(180deg)}
-  h1,h2,p{margin:0}h1{font:900 clamp(26px,min(8vw,9vh),62px)/1.25 "Songti SC","SimSun",serif;letter-spacing:.12em;padding-left:.12em;text-shadow:0 3px 0 #38211c,0 4px 20px #dc674140}
+  h1,h2,p{margin:0}h1{font:900 clamp(26px,min(9vw,10vh),66px)/1.25 "Songti SC","SimSun",serif;letter-spacing:.18em;padding-left:.18em;text-shadow:0 3px 0 #38211c,0 4px 20px #dc674140}
   h2{font-size:clamp(19px,4.5vh,28px);letter-spacing:.08em}
   p{font-size:clamp(13px,3vh,17px);color:#ddd1bc;max-width:30em}
   .hero{height:clamp(64px,25vh,158px);filter:drop-shadow(0 5px 12px #0008)}
@@ -44,12 +44,12 @@
 <body>
   <div id="insets"></div>
   <main id="field">
-    <canvas id="game" tabindex="0" aria-label="灰烬幸存者重制版"></canvas>
+    <canvas id="game" tabindex="0" aria-label="灰烬幸存者"></canvas>
     <section id="loading" class="cover" aria-live="polite">
       <div class="content">
         <img class="hero" src="hero.png" alt="">
         <div class="crest">帝国堡垒</div>
-        <h1>灰烬幸存者重制版</h1>
+        <h1>灰烬幸存者</h1>
         <div class="track"><i id="fill"></i></div>
         <p id="status">正在准备战场</p>
         <p id="tip">按住空白处拖动，武器自动攻击</p>
@@ -73,6 +73,6 @@
       </div>
     </section>
   </main>
-  <script src="player.js?v=6FFA454747DCCD80BA53E6103118D2"></script>
+  <script src="player.js?v=AD4012AD5E943FE6D7273677576708"></script>
 </body>
 </html>
