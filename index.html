@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#101010">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="灰烬幸存者 · 帝国堡垒。横屏拖动角色，迎战黑新娘。">
+  <meta name="description" content="灰烬幸存者。横屏拖动角色，迎战黑新娘。">
   <meta property="og:title" content="灰烬幸存者">
-  <meta property="og:description" content="帝国堡垒 · 手机横屏，拖动走位，武器自动攻击。">
+  <meta property="og:description" content="手机横屏，拖动走位，武器自动攻击。">
   <title>灰烬幸存者</title>
   <link rel="icon" href="hero.png">
   <link rel="apple-touch-icon" href="hero.png">
@@ -18,24 +18,23 @@
   html,body{background:#101010;margin:0;overflow:hidden;width:100%;height:100%;overscroll-behavior:none}
   body{font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   [hidden]{display:none!important}
-  #field,canvas,.cover{position:absolute;inset:0;width:100%;height:100%;height:100dvh}
+  body{height:100dvh}
+  #field,canvas,.cover{position:absolute;inset:0;width:100%;height:100%}
+  #field{--vh:1vh;--vw:1vw;transform-origin:0 0}
+  #field.turned{transform:translateX(100vw) rotate(90deg);width:100vh;width:100dvh;height:100vw;--vh:1vw;--vw:1vh}
+  @supports (height:100dvh){#field{--vh:1dvh}#field.turned{--vw:1dvh}}
   canvas{outline:0;touch-action:none;display:block}
   #insets{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .cover{background:radial-gradient(ellipse at 50% 115%,#4e2619aa,transparent 63%),linear-gradient(#111517e8,#100e0cec),url(field.webp) center/cover;display:grid;place-items:center;
-    padding:16px max(22px,env(safe-area-inset-right)) 16px max(22px,env(safe-area-inset-left));text-align:center;color:var(--ivory)}
-  .content{max-width:34em;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.8vh,16px)}
-  .crest{display:flex;align-items:center;gap:1em;color:var(--gold);font-size:clamp(11px,2.6vh,15px);letter-spacing:.35em;padding-left:.35em}
-  .crest::before,.crest::after{content:"";height:1px;width:clamp(44px,12vw,130px);background:linear-gradient(90deg,transparent,#c4a16a)}
-  .crest::after{transform:rotate(180deg)}
-  h1,h2,p{margin:0}h1{font:900 clamp(26px,min(9vw,10vh),66px)/1.25 "Songti SC","SimSun",serif;letter-spacing:.18em;padding-left:.18em;text-shadow:0 3px 0 #38211c,0 4px 20px #dc674140}
-  h2{font-size:clamp(19px,4.5vh,28px);letter-spacing:.08em}
-  p{font-size:clamp(13px,3vh,17px);color:#ddd1bc;max-width:30em}
-  .hero{height:clamp(64px,25vh,158px);filter:drop-shadow(0 5px 12px #0008)}
-  .track{width:min(65vw,370px);height:5px;background:#0d0d0d;outline:1px solid #97815b7a;outline-offset:3px;margin:9px 0 4px}
+    padding:max(10px,var(--top,0px)) max(22px,var(--right,0px)) max(10px,var(--bottom,0px)) max(22px,var(--left,0px));text-align:center;color:var(--ivory)}
+  .content{max-width:34em;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,calc(1.8 * var(--vh)),16px)}
+  h1,h2,p{margin:0}h1{font:900 clamp(26px,min(9 * var(--vw),10 * var(--vh)),66px)/1.25 "Songti SC","SimSun",serif;letter-spacing:.18em;padding-left:.18em;text-shadow:0 3px 0 #38211c,0 4px 20px #dc674140}
+  h2{font-size:clamp(19px,calc(4.5 * var(--vh)),28px);letter-spacing:.08em}
+  p{font-size:clamp(13px,calc(3 * var(--vh)),17px);color:#ddd1bc;max-width:30em}
+  .hero{height:clamp(64px,calc(25 * var(--vh)),158px);filter:drop-shadow(0 5px 12px #0008)}
+  .track{width:min(calc(65 * var(--vw)),370px);height:5px;background:#0d0d0d;outline:1px solid #97815b7a;outline-offset:3px;margin:9px 0 4px}
   #fill{display:block;background:linear-gradient(90deg,#b75d34,#ffda8b);box-shadow:0 0 16px #fa915680;height:100%;width:0;transition:width .25s}
   #status{font-variant-numeric:tabular-nums;color:#d6b282}
-  .phone{width:75px;height:43px;border:3px solid var(--gold);border-radius:9px;display:grid;place-items:center;margin-bottom:22px;transform:rotate(-14deg)}
-  .phone::after{content:"";width:23px;height:3px;border-radius:2px;background:#d7b985;align-self:end;margin-bottom:4px}
   .action{font:inherit;min-height:46px;background:var(--gold);color:#201811;border:1px solid #ffe5b7;padding:8px 28px;margin:8px 0;cursor:pointer}
   #wechat{font-size:13px;color:#debd94}
   #error a{color:var(--gold);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
@@ -44,11 +43,16 @@
 <body>
   <div id="insets"></div>
   <main id="field">
+    <script>
+      // Orient the loading screen before the external player script arrives.
+      const ashMobile = /Android|iPhone|iPod|iPad|Mobile/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && (matchMedia('(pointer: coarse)').matches || /Macintosh/.test(navigator.userAgent)));
+      if (ashMobile && innerHeight > innerWidth) document.getElementById('field').classList.add('turned');
+    </script>
     <canvas id="game" tabindex="0" aria-label="灰烬幸存者"></canvas>
     <section id="loading" class="cover" aria-live="polite">
       <div class="content">
         <img class="hero" src="hero.png" alt="">
-        <div class="crest">帝国堡垒</div>
         <h1>灰烬幸存者</h1>
         <div class="track"><i id="fill"></i></div>
         <p id="status">正在准备战场</p>
@@ -56,16 +60,8 @@
         <p id="wechat" hidden>若加载停滞，请点右上角「…」选择在浏览器中打开</p>
       </div>
     </section>
-    <section id="rotate" class="cover" hidden>
-      <div class="content">
-        <span class="phone"></span>
-        <h2>请将手机横过来</h2>
-        <p>若画面没有转动，请关闭屏幕旋转锁定</p>
-      </div>
-    </section>
     <section id="error" class="cover" hidden>
       <div class="content">
-        <div class="crest">帝国堡垒</div>
         <h2 id="reason">战场加载未完成</h2>
         <p id="advice"></p>
         <button class="action" id="retry">重新加载</button>
@@ -73,6 +69,6 @@
       </div>
     </section>
   </main>
-  <script src="player.js?v=A2DBE4EF419431DC2318CD4F82F12A"></script>
+  <script src="player.js?v=E5391C2B9493579F3ECE4E6F93FC5D"></script>
 </body>
 </html>

@@ -2,8 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const canvas = $('game');
-  const mobile = /Android|iPhone|iPod|iPad|Mobile/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints > 1 && (matchMedia('(pointer: coarse)').matches || /Macintosh/.test(navigator.userAgent)));
+  const mobile = ashMobile;
   const wechat = /MicroMessenger/i.test(navigator.userAgent);
   const metrics = [Number(mobile), 0, 0, 0, 0, 0];
   let game, started = false, failed = false, tier = 0;
@@ -11,19 +10,21 @@
     if (game && mobile && !failed) game.SendMessage('Imperial Bastion Trial', 'SuspendMobilePlay');
   };
   const resize = () => {
-    const {width:w,height:h} = $('field').getBoundingClientRect();
-    if (w < 1 || h < 1) return;
-    const portrait = mobile && h > w;
-    if (portrait && !metrics[1]) suspend();
-    metrics[1] = Number(portrait);
-    $('rotate').hidden = !portrait;
-    const safe = getComputedStyle($('insets'));
-    const inset = (value,span) => Math.round(10000 * (parseFloat(value)||0) / span);
-    metrics[2] = inset(safe.paddingLeft,w);
-    metrics[3] = inset(safe.paddingBottom,h);
-    metrics[4] = inset(safe.paddingRight,w);
-    metrics[5] = inset(safe.paddingTop,h);
-    if (portrait) return;
+    // The browser may stay in portrait. Keep Unity's coordinate space in
+    // landscape and let the page rotate the entire playfield, including UI.
+    const bounds=document.body.getBoundingClientRect(), field=$('field');
+    if(bounds.width<1||bounds.height<1)return;
+    const turned=mobile && bounds.height>bounds.width;
+    field.classList.toggle('turned',turned);
+    const w=turned?bounds.height:bounds.width, h=turned?bounds.width:bounds.height;
+    metrics[1]=Number(turned);
+    const safe=getComputedStyle($('insets'));
+    const physical=[safe.paddingLeft,safe.paddingBottom,safe.paddingRight,safe.paddingTop];
+    const edges=turned?[physical[3],physical[0],physical[1],physical[2]]:physical;
+    ['left','bottom','right','top'].forEach((edge,i)=>{
+      field.style.setProperty('--'+edge,edges[i]);
+      metrics[2+i]=Math.round(10000*(parseFloat(edges[i])||0)/(i%2?h:w));
+    });
     const maxPixels = mobile ? 1350000 : 2600000;
     const scale = Math.min(window.devicePixelRatio || 1,Math.sqrt(maxPixels/(w*h))) * [1,.84,.70][tier];
     const width = Math.round(w*scale), height = Math.round(h*scale);
@@ -48,7 +49,7 @@
   $('retry').onclick = () => location.reload();
   $('wechat').hidden = !wechat;
   if (!mobile) $('tip').textContent = 'WASD 或方向键移动，空格暂停';
-  const {partSize,assets,cdnBase} = {"partSize":524288,"assets":[{"file":"data.unityweb","size":19247912,"hash":"B22FAC6B2F0A26E8EB08C315091A3A15C3C61E766CB81A1B69323611D69D4FAB","parts":["eSKWnBSMHKb9rc5Pk1KXWTv7w4eg8BQQidERfPNbt/0=","L7SJPSqmsQfIq3Cb1wrXY8GF9QsCJhwSUbSMqdvsYDY=","NY9zl3TWzgibEN9w2B2LjK7l4lYtwWjWAjXidNW4skI=","NODe26RwdIgJpWoy4E1uOwsC44B4LGXKrW20tcFkxXU=","PhqZ2QcFgB+qWJk8RdnjSVt8EhjZ0+xXVmWHEqfeKxs=","9z6aZnS19Mk921QkA5fVAYCm/fQEYcmvGWpWrMILgss=","KZIw+OZVrHK3T2cMa7vcwyZP1agdv6Al+1bkmc6IQ9g=","QZFGLBhcstWGsyKjfFN9hcXaYerJR433HDpSqhtMDkc=","WhHzNeBH/R7E9477z8FNUPcs7BpGEL8fhLlub3pND+I=","xJotQ2/SDjuz6yLlbxQOaKgYH1kLxOPQBHr/p1BhPT8=","0j1xTr1YTHv6nodsYSkBoBgzpUIjgIFOFF84zE32a38=","Q0D75HrEr79bJmrb2JpD/WB8sPyX+vASurXNpPKZwj4=","E+VelNC3DiqRZEN2UymjnaOcHeb6j+6yjdXx6wwIIEQ=","IkmAxb+4Yrg6chEZ3PIWrRZpyfphNupDl38vkClmFYA=","kPIevTLeFBs/WlPJu4hQAWq/vnn88H4TrWiaiEbkrEc=","s5nyXG7xkGqB6Zaw1rKcCiK8VIpDkL1wiC+AY4NoTwk=","ewSFzYXHS0y2YwkOpm7crq1QqQc2duv4IpGOHq7vkRc=","fDvE7ysMhT9VI2ACTuZY5qhGru0pVtFFJvBm0hRQ8vY=","SsRU5Xx/+6hHH8WcnTcKFG4xqQhv0hNKo4SrQH15Fyw=","goHHiUe/KZBNJi/Tm/E5V6BqWgj8ID6EtbtExzFLwkw=","Vfs6/GCCNG4sCnbrop2vG05qW4t70P2PGqo68QEHjCM=","40YSrKS2qaZAxGte3f7BLdA9b/P8/Kf9zOX/PR2tWXk=","XJu7POWiLRCRE6FEE5nCy3Bc8Ll9QfSqjd/JzDV8FEo=","Zdr/KY6vKre+/WFzSGAaezWHXHVK+mXBiy1g1sTkiO0=","bARstFxBGsdwXcJP7lommh/IMBOGDDBUXn1oDUjpm9I=","Lu7FDet+2Lk5iUIyjk1FkJZbR0e+GQPsJGwrBa+q7vU=","3Buh+CUJ1h9g5P6uMs67pHhlesDoY0HrlKqThBycVmA=","AHuSSKZPHtH0dMAV2fdQmaK9CKiChXB1X/HF8blp3+w=","ilJeVglVoPqRFiAkPgVichaAvMh/in/rXCyk9jVlUec=","uZqhazpMPNOAp6g+MmgQRHB57hVAE0XIZNaDitxnGAQ=","Ddyk74iy8uL8fQMRvtL6Cn8UPhb5IvXeY/7tCfJpyjM=","HGwiZOS7g2SjQasbgk2sgOYmI4aEbeNhDAxGhFyzmHM=","P7Bop+A0tPIWMe/Xeo/QYmwzpniKqWYsZ47ac0hqVAU=","+p01DWycbNN6GI1lFAcJVIOIZGyXDXqsZCd6NQRMlY8=","poOO+q0/ctJh7dcWNp8B8RcJkqYmSlsccOO3K78Bx1Y=","y/CSkM7erSI02q9sgsalC5XCYcZMhRLKHai52pyL9Nw=","Vo/HQvw+xJGQfaa9cxVhUzHi7KRdFMzzgM/H8q/HqUs="]},{"file":"wasm.unityweb","size":3195079,"hash":"BFE39C2370957E824ABE3509C55AA7F648EDFDAD03165472E6774123C0D19D4C","parts":["I+vDTUj9fvaeElGqtiS5gH7+n0SOGlxPynXaQ2V52p4=","xIIkkj675fa+ajoQeTWfLBlkxdC1KLYmIgKROdn720Y=","WXSKXsDf/lgKoXlrBZoL5DRQ7iNDa7eagmTQszYAAGI=","pCv0o63BQclevQVn9MeM1V2nzxmNhe06YRYdC0aifsI=","T0swqLO2OmeGhHN768pMef6XeDQ9Vlv7M1YIBeRLzLs=","iDf+juNI4I3eYuyz0tMVG52tBC1PKA2Fci4R8Hetntw=","fPmxrbr39zRx6D9G3SNoiqlKUtnuJTR7XVN986atX1o="]}],"cdnBase":"https://cdn.jsdelivr.net/gh/starbird590/ash-survivors-play@ce61abbf5d7e289512fa8572318ec0dfb01e9ef9/Build/AshWeb."};
+  const {partSize,assets,cdnBase} = {"partSize":524288,"assets":[{"file":"data.unityweb","size":19243845,"hash":"1E6D83700CF675470886577BE20D38CB8777AE7B5CABB9D39106C9CE618EE0F0","parts":["Vs839flr+N2yBYpRk8nKS9rdAACWDmtoRMGClsEnYtM=","m7GKHmod4BUHNm3QwYnv5i8X7rBbzsZXCxYTiRU6VVI=","6GfmUUa2djK7rRqlfI0YT+Xje23Io/0o/JKcmSwQlTg=","G0ium6zX+oiJId0GDF/hEXEObGZD9YVW9y8kmyJ7I/E=","1Qdx1F8nUWyEjz6noUMKZnOsunW4eB4GlA3J/LemJck=","G0FMaM/V8jbxQNELPu6mBopjQMt+dfnBsdgkmZal19o=","10aAOKe9Gkl2CpyTAwu2xqw5zg5EkkvDKI4dYvJ7U1Q=","LJklI2tgFAaHXUDyA/Sa6nT96djpB4MF0twJyclzGLc=","LyVlv5IEp3E0n+zBxfPJaGzBbJGCqWa4qShJcEXvw2k=","33GXihabrhWBo7l2zPSFliTVtia+lIVifk3V/T5BeZQ=","cltgQ+c7Yk0FMjbTTpZ4UkDgSsqb86J0mYI3akQS2cY=","qhifqjxQ3Tv8YuBFrpUG3rBjGxBvsLham5UxiHyd+u8=","dfX9lJl2pzSKw5d38Vvnk14/gUtu9XueL9a31uCiMk0=","em05kLy2cIBnPnVnouh+OSKnmFm3f7ypF00CUPWcWY8=","nRjLZimXoGavvZMKRgJ2xXCVXoPj6HChFo/aA6GARgw=","5Cbx/toaz0rRxIiN2PiPP+xYAdYlfJF9KZi/ltx1ykI=","vE10zAwANIzPlIL4h2wdavvk6m31mQ1adaa5q64Wv6o=","BQELCH9GRX2vE+f0IkKD8pr54hxKjGdliG/PCsMb8CU=","tO+JM8lUaMaJ6OhRCkFBUDEcoaPkmwRi6ihhYtp5X3M=","VQ3B7HMarZtHoeHJRHv/YmSXZb0frUdgLhMWQV8eOi8=","s2Kj8Q+oO3dXuucA54pv7Qf8C6QQ+w/DX279d1YdbRI=","xx3jRmogRAvkawKGafiLm5SvAqk8fpOMO85zzcPexwk=","Gx5TwIhXnE0wslC6SfW48t//r6toxvDMxp0gsYp8SY8=","v5zcwqoCSCAIOKjdff4nD55F2ybl3I66BEPYmAVp7AE=","5e4jAlKOzW6ZxneQRuJq8zssJE6IM6WsE09kTHshM2w=","tjpHBeM5mk5Dcv3L87/kIJ40nbrW4ta3Xq+v6bhB5bY=","dzJSQixUl3kRp/Uv6ug4AWPW+Ardr9/xZN2WUOEywRc=","CuDcaUP0jOMnA2JIuE0NbYjmZ82WoD6WcVZn3YRIrXY=","Sn7FFG7jKcygWWZoEaO072c7Nmozf/GIUnZMNq4DNJw=","8C9XOdAuH5zOlG4yNlfvRNSmmaUmKNBipQaS1bs6geg=","C05GWkfO9gbyf/fsj6aqOOxHMXHDmpdRRazSBxUNd4Q=","gqY3/vL94U2gXvLTk6+dotuU9M86SdL2RePu6QE7x68=","8b+vQJ2gxBkNgABsnleSS1nEWH+5/ptfJzuT/yemJlE=","OVGxsZgSl7q626vRr0jaB8FZkSVXQ5KRGaFZ+8HKAxE=","+Viv7rIFti6AGoih0dQVFDcBykTTJ0bNwqAkC05/kwo=","gSPtw47TlD3Mxu9ltJrEUx4jNG36CV9KXSX/cagJ0Co=","lYXxRaAhKnVP/8KXJMjeHzRliDGTRmmy+i/tVSpbAmQ="]},{"file":"wasm.unityweb","size":3190541,"hash":"74B76D5AAA7D3D54C76849C2D3C0834DC6FBBC2B54E651BBC0849B73F212C470","parts":["u1453YMqTsGaU3AC9g+A/TCVP6MGIU4ChFM2kG8PqbE=","s/Uw9pv49ArnYOteHtDcdU7qGg6PiaqLWI5aOENcpqs=","m4dmZuBr84Is9qe4RdmGhO1MUl5ONG0xv9EWLkEhnS0=","W0sOy4jSjaVJvnBfgMGzdspFag0nz8z+EWvtmY5glk8=","nOyQE9PfVaswDGEOMW00AJtLuZkg1V7kw7BFTfjPcL4=","Ta94YlsMIL51SgNcnljsWCdTMwiUOa0GUECUDae0KQc=","OuRhp8jwSsGrWTY+kS9yCAw+nudGzpf5CINe0q1Y5rQ="]}],"cdnBase":""};
   // A slow connection should not cost an entire download when a single
   // transfer stalls. Use HTTP range requests on Pages, where ranges are
   // supported. Local static servers can use the standard Unity downloader.
@@ -189,7 +190,7 @@
       fail('当前浏览器不支持游戏所需的图形功能');
       return;
     }
-    const path = file => 'Build/AshWeb.'+file+'?v='+(assets.find(asset=>asset.file===file)?.hash || 'A2DBE4EF419431DC2318CD4F82F12A');
+    const path = file => 'Build/AshWeb.'+file+'?v='+(assets.find(asset=>asset.file===file)?.hash || 'E5391C2B9493579F3ECE4E6F93FC5D');
     const loader = document.createElement('script');
     loader.src = path('loader.js');
     loader.onerror = () => fail('无法加载游戏，请检查网络');
@@ -200,7 +201,7 @@
         game = await createUnityInstance(canvas, {
           dataUrl:downloads?.[0]||path('data.unityweb'), frameworkUrl:path('framework.js.unityweb'), codeUrl:downloads?.[1]||path('wasm.unityweb'),
           streamingAssetsUrl:'StreamingAssets',companyName:'Ash Trial',productName:'Imperial Bastion Trial',
-          productVersion:'A2DBE4EF419431DC2318CD4F82F12A',matchWebGLToCanvasSize:false,autoSyncPersistentDataPath:false,
+          productVersion:'E5391C2B9493579F3ECE4E6F93FC5D',matchWebGLToCanvasSize:false,autoSyncPersistentDataPath:false,
           showBanner:(text,type) => type==='error' ? fail('浏览器无法初始化游戏',text) : console.warn(text)
         }, progress => {
           const pct = Math.floor(downloads ? 90+10*progress : progress*100);
@@ -208,7 +209,7 @@
           $('status').textContent = pct>=90 ? '正在部署战场  '+pct+'%' : '正在加载资源  '+pct+'%';
         });
         resize();
-        if (metrics[1] || document.hidden) suspend();
+        if (document.hidden) suspend();
         $('loading').hidden = true;
       } catch(error) { fail('战场加载未完成',error); }
       finally{downloads?.forEach(url=>URL.revokeObjectURL(url));}
