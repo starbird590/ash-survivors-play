@@ -56,9 +56,13 @@
     const urls = [path('data.unityweb'),path('wasm.unityweb')];
     const total = sizes[0]+sizes[1], partSize = 512*1024;
     const results = [[],[]], jobs = [];
-    let done = 0, cache, stopped = false;
+    let done = 0, partial = 0, cache, stopped = false;
+    function progress() {
+      $('fill').style.width=((done+partial)/total*90)+'%';
+      $('status').textContent='正在加载资源  '+((done+partial)/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB';
+    }
     try {
-      const key = 'ash-player-6FFA454747DCCD80BA53E610C7B0B0';
+      const key = 'ash-player-6FFA454747DCCD80BA53E6103118D2';
       cache = await caches.open(key);
       const old = (await caches.keys()).filter(x=>x.startsWith('ash-player-') && x!==key);
       await Promise.all(old.map(x=>caches.delete(x)));
@@ -81,7 +85,14 @@
       }
       for (let attempt=0;attempt<4&&!stopped;attempt++) {
         const controller=new AbortController();
-        const timer=setTimeout(()=>controller.abort(),60000);
+        // Only interrupt an idle transfer. A slow but flowing connection
+        // may need longer than a minute to finish one part.
+        let received=0, timer;
+        const resetTimer=()=>{
+          clearTimeout(timer);
+          timer=setTimeout(()=>controller.abort(),90000);
+        };
+        resetTimer();
         try {
           // CacheStorage keeps complete slices. Skip the browser HTTP cache's
           // single-writer lock so independent byte ranges can load in parallel.
@@ -91,14 +102,27 @@
             if (r.status===200) return null;
             throw Error('Range HTTP '+r.status);
           }
-          const blob=await r.blob();
+          let blob;
+          if (r.body?.getReader) {
+            const reader=r.body.getReader(), buffers=[];
+            for (;;) {
+              const chunk=await reader.read();
+              if (chunk.done) break;
+              resetTimer();
+              received+=chunk.value.byteLength;
+              partial+=chunk.value.byteLength;
+              buffers.push(chunk.value);
+              progress();
+            }
+            blob=new Blob(buffers);
+          } else blob=await r.blob();
           if(blob.size!==length) throw Error('Incomplete range');
           if(cache) try{await cache.put(key,new Response(blob));}catch(_){cache=null;}
           return blob;
         }catch(err){
           if(attempt===3)throw err;
           await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
-        }finally{clearTimeout(timer);}
+        }finally{clearTimeout(timer);partial-=received;}
       }
     }
     async function worker() {
@@ -107,11 +131,10 @@
         if(!part){stopped=true;return;}
         results[job.a][job.i]=part;
         done+=part.size;
-        $('fill').style.width=(done/total*90)+'%';
-        $('status').textContent='正在加载资源  '+(done/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB';
+        progress();
       }
     }
-    try { await Promise.all(Array.from({length:8},worker)); }
+    try { await Promise.all(Array.from({length:4},worker)); }
     catch(error){stopped=true;throw error;}
     if(stopped)return null;
     return results.map(parts=>URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'})));
@@ -122,7 +145,7 @@
       fail('当前浏览器不支持游戏所需的图形功能');
       return;
     }
-    const path = file => 'Build/AshWeb.'+file+'?v=6FFA454747DCCD80BA53E610C7B0B0';
+    const path = file => 'Build/AshWeb.'+file+'?v=6FFA454747DCCD80BA53E6103118D2';
     const loader = document.createElement('script');
     loader.src = path('loader.js');
     loader.onerror = () => fail('无法加载游戏，请检查网络');
@@ -133,7 +156,7 @@
         game = await createUnityInstance(canvas, {
           dataUrl:downloads?.[0]||path('data.unityweb'), frameworkUrl:path('framework.js.unityweb'), codeUrl:downloads?.[1]||path('wasm.unityweb'),
           streamingAssetsUrl:'StreamingAssets',companyName:'Ash Trial',productName:'Imperial Bastion Trial',
-          productVersion:'6FFA454747DCCD80BA53E610C7B0B0',matchWebGLToCanvasSize:false,autoSyncPersistentDataPath:false,
+          productVersion:'6FFA454747DCCD80BA53E6103118D2',matchWebGLToCanvasSize:false,autoSyncPersistentDataPath:false,
           showBanner:(text,type) => type==='error' ? fail('浏览器无法初始化游戏',text) : console.warn(text)
         }, progress => {
           const pct = Math.floor(downloads ? 90+10*progress : progress*100);
